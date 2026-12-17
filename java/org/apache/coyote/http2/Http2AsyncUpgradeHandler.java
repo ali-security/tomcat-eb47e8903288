@@ -187,6 +187,9 @@ public class Http2AsyncUpgradeHandler extends Http2UpgradeHandler {
         }
         if (endOfStream) {
             stream.sentEndOfStream();
+            if (!stream.isActive()) {
+                decrementActiveRemoteStreamCount(stream);
+            }
         }
     }
 
@@ -212,7 +215,7 @@ public class Http2AsyncUpgradeHandler extends Http2UpgradeHandler {
             header[4] = FLAG_END_OF_STREAM;
             stream.sentEndOfStream();
             if (!stream.isActive()) {
-                setConnectionTimeoutForStreamCount(activeRemoteStreamCount.decrementAndGet());
+                decrementActiveRemoteStreamCount(stream);
             }
         }
         if (writeable) {
@@ -325,7 +328,7 @@ public class Http2AsyncUpgradeHandler extends Http2UpgradeHandler {
                 header[4] = FLAG_END_OF_STREAM;
                 sendfile.stream.sentEndOfStream();
                 if (!sendfile.stream.isActive()) {
-                    setConnectionTimeoutForStreamCount(activeRemoteStreamCount.decrementAndGet());
+                    decrementActiveRemoteStreamCount(sendfile.stream);
                 }
             }
             if (writeable) {
@@ -386,7 +389,7 @@ public class Http2AsyncUpgradeHandler extends Http2UpgradeHandler {
                 header[4] = FLAG_END_OF_STREAM;
                 sendfile.stream.sentEndOfStream();
                 if (!sendfile.stream.isActive()) {
-                    setConnectionTimeoutForStreamCount(activeRemoteStreamCount.decrementAndGet());
+                    decrementActiveRemoteStreamCount(sendfile.stream);
                 }
             }
             if (writeable) {
